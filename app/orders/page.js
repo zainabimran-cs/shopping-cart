@@ -113,29 +113,27 @@ export default function OrdersPage() {
                 </span>
               </div>
 
-             <div className="flex justify-between items-center">
-  <span>Order Status</span>
+              <div className="flex justify-between items-center">
+                <span>Order Status</span>
 
-  <div className="flex items-center gap-3">
-    <span className="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-sm">
-      {order.status}
-    </span>
+                <div className="flex items-center gap-3">
+                  <span className="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-sm">
+                    {order.status}
+                  </span>
 
-    {order.status === "pending" && (
-      <button
-        onClick={() => cancelMutation.mutate(order._id)}
-        disabled={cancelMutation.isPending}
-        className="bg-red-600 text-white text-sm px-3 py-1 rounded-md"
-      >
-        {cancelMutation.isPending ? "Cancelling..." : "Cancel"}
-      </button>
-    )}
-  </div>
-</div>
+                  {order.status === "pending" && (
+                    <button
+                      onClick={() => cancelMutation.mutate(order._id)}
+                      disabled={cancelMutation.isPending}
+                      className="bg-red-600 text-white text-sm px-3 py-1 rounded-md"
+                    >
+                      {cancelMutation.isPending ? "Cancelling..." : "Cancel"}
+                    </button>
+                  )}
+                </div>
+              </div>
 
-{cancelMutation.isError && <p>{cancelMutation.error.message}</p>}
-
-              
+              {cancelMutation.isError && <p>{cancelMutation.error.message}</p>}
             </div>
           </div>
         ))

@@ -17,10 +17,7 @@ export async function GET(request) {
     }
 
     if (!session.user.isAdmin) {
-      return NextResponse.json(
-        { message: "Not allowed" },
-        { status: 403 },
-      );
+      return NextResponse.json({ message: "Not allowed" }, { status: 403 });
     }
 
     // 2. Get page and status from URL

@@ -47,7 +47,9 @@ export default function AdminOrdersPage() {
   }
 
   if (!session.user?.isAdmin) {
-    return <p className="p-6">You don&apos;t have permission to access this page.</p>;
+    return (
+      <p className="p-6">You don&apos;t have permission to access this page.</p>
+    );
   }
 
   return (
@@ -101,9 +103,7 @@ export default function AdminOrdersPage() {
                       <td className="border p-2">
                         {new Date(order.createdAt).toLocaleDateString()}
                       </td>
-                      <td className="border p-2 capitalize">
-                        {order.status}
-                      </td>
+                      <td className="border p-2 capitalize">{order.status}</td>
                       <td className="border p-2">Rs. {order.total}</td>
                     </tr>
                   ))}
