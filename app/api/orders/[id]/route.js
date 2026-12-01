@@ -3,6 +3,7 @@ import { authOptions } from "@/lib/auth";
 import { getServerSession } from "next-auth/next";
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
+import { updateOrderStatusSchema } from "@/validations/orderValidation";
 
 // PATCH: Update order status or cancel an order
 export async function PATCH(request, { params }) {
@@ -23,13 +24,12 @@ export async function PATCH(request, { params }) {
     const { id } = await params;
 
     if (!ObjectId.isValid(id)) {
-      return NextResponse.json(
-        { message: "Order not found" },
-        { status: 404 },
-      );
+      return NextResponse.json({ message: "Order not found" }, { status: 404 });
     }
 
     // 3. Read request body
+
+    // 3. Read and validate request body
     let body;
 
     try {
@@ -41,22 +41,16 @@ export async function PATCH(request, { params }) {
       );
     }
 
-    const { status: newStatus } = body;
+    const validation = updateOrderStatusSchema.safeParse(body);
 
-    const validStatuses = [
-      "pending",
-      "paid",
-      "shipped",
-      "delivered",
-      "cancelled",
-    ];
-
-    if (!validStatuses.includes(newStatus)) {
+    if (!validation.success) {
       return NextResponse.json(
-        { message: "Invalid order status" },
+        { message: validation.error.issues[0].message },
         { status: 400 },
       );
     }
+
+    const { status: newStatus } = validation.data;
 
     // 4. Check admin permission
     const isAdmin = session.user.isAdmin === true;
@@ -78,10 +72,9 @@ export async function PATCH(request, { params }) {
     // 6. Start transaction
     await mongoSession.withTransaction(async () => {
       // Find requested order
-      const order = await db.collection("orders").findOne(
-        { _id: new ObjectId(id) },
-        { session: mongoSession },
-      );
+      const order = await db
+        .collection("orders")
+        .findOne({ _id: new ObjectId(id) }, { session: mongoSession });
 
       if (!order) {
         const error = new Error("Order not found");
@@ -92,6 +85,13 @@ export async function PATCH(request, { params }) {
       // 7. Check order ownership for normal users
       if (!isAdmin && order.userEmail !== session.user.email) {
         const error = new Error("You cannot cancel this order");
+        error.code = "FORBIDDEN";
+        throw error;
+      }
+
+      // Check if normal user is cancelling a pending order
+      if (!isAdmin && order.status !== "pending") {
+        const error = new Error("You can only cancel pending orders");
         error.code = "FORBIDDEN";
         throw error;
       }
@@ -135,7 +135,7 @@ export async function PATCH(request, { params }) {
       // 10. Restore stock when order is cancelled
       if (newStatus === "cancelled") {
         for (const item of order.items) {
-          const stockUpdate = await db.collection("products").updateOne(
+          await db.collection("products").updateOne(
             { _id: item.productId },
             {
               $inc: {
@@ -144,12 +144,6 @@ export async function PATCH(request, { params }) {
             },
             { session: mongoSession },
           );
-
-          if (stockUpdate.matchedCount === 0) {
-            const error = new Error("Product not found");
-            error.code = "PRODUCT_NOT_FOUND";
-            throw error;
-          }
         }
       }
 
@@ -163,53 +157,36 @@ export async function PATCH(request, { params }) {
     // 11. Return successful response
     return NextResponse.json(
       {
-        message: newStatus === "cancelled"
-          ? "Order cancelled successfully"
-          : "Order status updated successfully",
+        message:
+          newStatus === "cancelled"
+            ? "Order cancelled successfully"
+            : "Order status updated successfully",
         order: updatedOrder,
       },
       { status: 200 },
     );
-
   } catch (error) {
     console.error("PATCH ORDER ERROR:", error);
 
     if (error.code === "ORDER_NOT_FOUND") {
-      return NextResponse.json(
-        { message: "Order not found" },
-        { status: 404 },
-      );
+      return NextResponse.json({ message: "Order not found" }, { status: 404 });
     }
 
     if (error.code === "FORBIDDEN") {
-      return NextResponse.json(
-        { message: "You cannot cancel someone else's order" },
-        { status: 403 },
-      );
+      return NextResponse.json({ message: error.message }, { status: 403 });
     }
 
     if (
       error.code === "INVALID_TRANSITION" ||
       error.code === "STATUS_CONFLICT"
     ) {
-      return NextResponse.json(
-        { message: error.message },
-        { status: 400 },
-      );
-    }
-
-    if (error.code === "PRODUCT_NOT_FOUND") {
-      return NextResponse.json(
-        { message: "A product in this order no longer exists" },
-        { status: 409 },
-      );
+      return NextResponse.json({ message: error.message }, { status: 400 });
     }
 
     return NextResponse.json(
       { message: "Failed to update order" },
       { status: 500 },
     );
-
   } finally {
     if (mongoSession) {
       await mongoSession.endSession();

@@ -23,3 +23,9 @@ export const createOrderSchema = z
       ),
   })
   .strict();
+
+export const updateOrderStatusSchema = z.object({
+  status: z.enum(["pending", "paid", "shipped", "delivered", "cancelled"], {
+    message: "Invalid order status",
+  }),
+});

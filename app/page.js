@@ -88,7 +88,9 @@ export default function Home() {
               </p>
 
               <p className="text-sm font-medium mb-4">
-                {outOfStock ? "Out of stock" : `Only ${product.stock} left`}
+                {outOfStock
+                  ? `${product.name} is out of stock`
+                  : `Only ${product.stock} left`}
               </p>
 
               <button

@@ -1,11 +1,21 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { getOrders } from "../../services/orderService";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+
+import { getOrders, cancelOrder } from "../../services/orderService";
 import { useSession, signIn } from "next-auth/react";
 
 export default function OrdersPage() {
   const { status } = useSession();
+  const queryClient = useQueryClient();
+
+  const cancelMutation = useMutation({
+    mutationFn: cancelOrder,
+
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["orders"] });
+    },
+  });
 
   const {
     data: orders = [],
@@ -103,12 +113,29 @@ export default function OrdersPage() {
                 </span>
               </div>
 
-              <div className="flex justify-between items-center">
-                <span className="text-gray-600">Order Status</span>
-                <span className="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-sm font-medium">
-                  {order.status}
-                </span>
-              </div>
+             <div className="flex justify-between items-center">
+  <span>Order Status</span>
+
+  <div className="flex items-center gap-3">
+    <span className="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-sm">
+      {order.status}
+    </span>
+
+    {order.status === "pending" && (
+      <button
+        onClick={() => cancelMutation.mutate(order._id)}
+        disabled={cancelMutation.isPending}
+        className="bg-red-600 text-white text-sm px-3 py-1 rounded-md"
+      >
+        {cancelMutation.isPending ? "Cancelling..." : "Cancel"}
+      </button>
+    )}
+  </div>
+</div>
+
+{cancelMutation.isError && <p>{cancelMutation.error.message}</p>}
+
+              
             </div>
           </div>
         ))
