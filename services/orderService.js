@@ -31,3 +31,39 @@ export async function getOrders() {
 
   return data;
 }
+
+export async function cancelOrder(orderId) {
+  const response = await fetch(`/api/orders/${orderId}`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      status: "cancelled",
+    }),
+  });
+
+  const data = await response.json().catch(() => null);
+
+  handleError(response, data, "Failed to cancel order");
+
+  return data;
+}
+
+export async function fetchAdminOrders(page, status) {
+  const params = new URLSearchParams({
+    page: String(page),
+  });
+
+  if (status) {
+    params.set("status", status);
+  }
+
+  const response = await fetch(`/api/admin/orders?${params}`);
+
+  const data = await response.json().catch(() => null);
+
+  handleError(response, data, "Failed to fetch admin orders");
+
+  return data;
+}
