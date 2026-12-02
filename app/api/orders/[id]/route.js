@@ -27,8 +27,6 @@ export async function PATCH(request, { params }) {
       return NextResponse.json({ message: "Order not found" }, { status: 404 });
     }
 
-    // 3. Read request body
-
     // 3. Read and validate request body
     let body;
 
