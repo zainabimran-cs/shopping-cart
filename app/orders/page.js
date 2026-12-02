@@ -14,6 +14,7 @@ export default function OrdersPage() {
 
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["orders"] });
+      queryClient.invalidateQueries({ queryKey: ["products"] });
     },
   });
 
@@ -124,16 +125,25 @@ export default function OrdersPage() {
                   {order.status === "pending" && (
                     <button
                       onClick={() => cancelMutation.mutate(order._id)}
-                      disabled={cancelMutation.isPending}
+                      disabled={
+                        cancelMutation.isPending &&
+                        cancelMutation.variables === order._id
+                      }
                       className="bg-red-600 text-white text-sm px-3 py-1 rounded-md"
                     >
-                      {cancelMutation.isPending ? "Cancelling..." : "Cancel"}
+                      {cancelMutation.isPending &&
+                      cancelMutation.variables === order._id
+                        ? "Cancelling..."
+                        : "Cancel"}
                     </button>
                   )}
                 </div>
               </div>
 
-              {cancelMutation.isError && <p>{cancelMutation.error.message}</p>}
+              {cancelMutation.isError &&
+                cancelMutation.variables === order._id && (
+                  <p>{cancelMutation.error.message}</p>
+                )}
             </div>
           </div>
         ))

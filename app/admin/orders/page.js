@@ -3,25 +3,7 @@
 import { useState } from "react";
 import { useSession, signIn } from "next-auth/react";
 import { useQuery } from "@tanstack/react-query";
-
-async function fetchAdminOrders(page, status) {
-  const params = new URLSearchParams({
-    page: String(page),
-  });
-
-  if (status) {
-    params.set("status", status);
-  }
-
-  const response = await fetch(`/api/admin/orders?${params}`);
-
-  if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.message);
-  }
-
-  return response.json();
-}
+import { fetchAdminOrders } from "@/services/orderService";
 
 export default function AdminOrdersPage() {
   const [page, setPage] = useState(1);

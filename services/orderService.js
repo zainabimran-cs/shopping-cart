@@ -49,3 +49,21 @@ export async function cancelOrder(orderId) {
 
   return data;
 }
+
+export async function fetchAdminOrders(page, status) {
+  const params = new URLSearchParams({
+    page: String(page),
+  });
+
+  if (status) {
+    params.set("status", status);
+  }
+
+  const response = await fetch(`/api/admin/orders?${params}`);
+
+  const data = await response.json().catch(() => null);
+
+  handleError(response, data, "Failed to fetch admin orders");
+
+  return data;
+}
