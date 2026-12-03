@@ -198,7 +198,11 @@ export async function POST(request) {
       return NextResponse.json(
         {
           message: error.products
-            .map((product) => `${product.name} is out of stock`)
+            .map((product) =>
+              product.stockLeft === 0
+                ? `${product.name} is out of stock`
+                : `Only ${product.stockLeft} left of ${product.name}`,
+            )
             .join(", "),
           products: error.products,
         },
