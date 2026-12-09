@@ -143,38 +143,18 @@ To create an OAuth App:
 
 **1. Localhost OAuth App**
 
-| Setting | Value |
-|---|---|
-| Application Name | Shopping Cart Localhost |
-| Homepage URL | http://localhost:3000 |
+| Setting                    | Value                                          |
+| -------------------------- | ---------------------------------------------- |
+| Application Name           | Shopping Cart Localhost                        |
+| Homepage URL               | http://localhost:3000                          |
 | Authorization Callback URL | http://localhost:3000/api/auth/callback/github |
 
 **2. Production OAuth App**
 
-| Setting | Value |
-|---|---|
-| Application Name | Shopping Cart Production |
-| Homepage URL | https://shopping-cart-ruby-eta.vercel.app |
-| Authorization Callback URL | https://shopping-cart-ruby-eta.vercel.app/api/auth/callback/github |
-
-Use the localhost OAuth App credentials in your local `.env.local` file and the production OAuth App credentials in Vercel environment variables.
-
-Two separate GitHub OAuth Apps are used for authentication:
-
-**1. Localhost OAuth App**
-
-| Setting | Value |
-|---|---|
-| Application Name | Shopping Cart Localhost |
-| Homepage URL | http://localhost:3000 |
-| Authorization Callback URL | http://localhost:3000/api/auth/callback/github |
-
-**2. Production OAuth App**
-
-| Setting | Value |
-|---|---|
-| Application Name | Shopping Cart Production |
-| Homepage URL | https://shopping-cart-ruby-eta.vercel.app |
+| Setting                    | Value                                                              |
+| -------------------------- | ------------------------------------------------------------------ |
+| Application Name           | Shopping Cart Production                                           |
+| Homepage URL               | https://shopping-cart-ruby-eta.vercel.app                          |
 | Authorization Callback URL | https://shopping-cart-ruby-eta.vercel.app/api/auth/callback/github |
 
 Use the localhost OAuth App credentials in your local `.env.local` file and the production OAuth App credentials in Vercel environment variables.
