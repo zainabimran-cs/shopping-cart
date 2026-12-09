@@ -129,22 +129,55 @@ An `.env.example` file is included in the project as a template. Create your own
 - Add the connection string to `MONGODB_URI` in your `.env.local` file.
 - Make sure your database connection is configured correctly.
 
-### 6. Create a GitHub OAuth App
+### 6. Create GitHub OAuth Apps
 
-GitHub OAuth is used for user authentication.
+GitHub OAuth is used for user authentication. Two separate GitHub OAuth Apps are required: one for local development and one for production.
+
+To create an OAuth App:
 
 1. Open GitHub Settings.
 2. Go to Developer Settings.
 3. Open OAuth Apps.
 4. Click **New OAuth App**.
-5. Enter the following details:
+5. Enter the following details.
 
-| Field                      | Value                                                              |
-| -------------------------- | ------------------------------------------------------------------ |
-| Application Name           | Shopping Cart                                                      |
-| Homepage URL               | https://shopping-cart-ruby-eta.vercel.app/                         |
-| Authorization Callback URL | http://localhost:3000/api/auth/callback/github                     |
-| Production Callback URL    | https://shopping-cart-ruby-eta.vercel.app/api/auth/callback/github |
+**1. Localhost OAuth App**
+
+| Setting | Value |
+|---|---|
+| Application Name | Shopping Cart Localhost |
+| Homepage URL | http://localhost:3000 |
+| Authorization Callback URL | http://localhost:3000/api/auth/callback/github |
+
+**2. Production OAuth App**
+
+| Setting | Value |
+|---|---|
+| Application Name | Shopping Cart Production |
+| Homepage URL | https://shopping-cart-ruby-eta.vercel.app |
+| Authorization Callback URL | https://shopping-cart-ruby-eta.vercel.app/api/auth/callback/github |
+
+Use the localhost OAuth App credentials in your local `.env.local` file and the production OAuth App credentials in Vercel environment variables.
+
+Two separate GitHub OAuth Apps are used for authentication:
+
+**1. Localhost OAuth App**
+
+| Setting | Value |
+|---|---|
+| Application Name | Shopping Cart Localhost |
+| Homepage URL | http://localhost:3000 |
+| Authorization Callback URL | http://localhost:3000/api/auth/callback/github |
+
+**2. Production OAuth App**
+
+| Setting | Value |
+|---|---|
+| Application Name | Shopping Cart Production |
+| Homepage URL | https://shopping-cart-ruby-eta.vercel.app |
+| Authorization Callback URL | https://shopping-cart-ruby-eta.vercel.app/api/auth/callback/github |
+
+Use the localhost OAuth App credentials in your local `.env.local` file and the production OAuth App credentials in Vercel environment variables.
 
 ### 7. Configure Admin Access
 
